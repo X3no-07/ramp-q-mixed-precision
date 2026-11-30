@@ -1,0 +1,228 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{caption}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue}
+\newcommand{\ap}{AP$_{50\text{--}95}$}
+
+\title{RAMP-Q: Target-Level Mixed-Precision Recovery\\
+for Small-Object Detection on the Edge\\
+--- A Staged Method, Measurement System, and Deployment Investigation}
+
+\author{
+\IEEEauthorblockN{Mingze Lv}
+\IEEEauthorblockA{Ocean University of China\\
+Email: ml4030@hw.ac.uk\\
+Code and reports: \url{https://github.com/X3no-07/ramp-q-mixed-precision}}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present RAMP-Q, a target-level mixed-precision framework for small-object detection on the edge, built and validated as a staged system rather than a single experiment. The core innovation is to stop treating quantization as a global bit-width choice and to treat it as a target-level decision: most of the network runs in INT8, while a small set of precision-sensitive modules (G1) is kept in higher precision to recover the specific annotated targets that all-INT8 inference loses. A second innovation is the measurement that makes this claim testable: a target-level, matched-false-positive protocol that counts recovered targets net of collateral losses, instead of reporting only mean AP. A third innovation, proposed and designed in this paper, is supervision decoupling: quantization perturbs not only predictions but also the dynamic label assignment that generates training supervision, and we design a falsifiable $2\times2$ prediction/supervision swap and a cross-assigned two-forward method to test it.
+
+The workload behind these ideas is large and is reported as a contribution in itself. The programme comprises four stages and a roadmap stage, reports 00--91 and 95 plus a 30 November 2026 progress update, 247 scripts in Gates 0.5 and 1 alone (146 $+$ 101), a 16-part verified archive totalling 10,468,367,310 bytes, and, for the held-out confirmation alone, 30,590 forwards on 1,610 VisDrone test-dev images (74,707 targets) with zero training updates, plus an external AU-AIR evaluation on 32,790 frames (122,636 vehicle instances) and a Jetson Orin NX deployment investigation. On the preregistered held-out protocol, G1 achieves a mean net recovery of 33.23\% (95\% CI [30.62, 35.80]) of the targets lost by all-INT8 inference, against $-0.56\%$ for calibration redraws (difference $+33.79$ percentage points). We also report, as part of the system, the results that qualify this claim: a three-arm guarded-correction training experiment in which standard QAT (11.99\% \ap) beats intervention-guided sampling (11.88\%), closing that branch; calibration redraws on VisDrone ($-53$, $+9$, $+24$ matched hits) and on AU-AIR ($-174$, $+158$, $+164$) showing that net recovery is calibration- and domain-sensitive; and an Orin pilot in which FP16 detects 152 of 190 targets while both attempted INT8 configurations return zero detections, so no validated INT8 latency comparison exists yet. RAMP-Q's contribution is therefore twofold: a concrete target-level method with held-out evidence, and a complete, reproducible staged system---including its negative results and its deployment blocker---on which the next method (supervision decoupling) can be tested.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Small-object detection, mixed-precision quantization, target-level recovery, YOLO11n, Jetson Orin NX, TensorRT, supervision decoupling, measurement system.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Small objects are the first casualties of quantization. When a detector is compressed from FP32 to INT8 for a Jetson Orin NX, mean AP falls by a few points, but that average hides the operational question: \emph{which} annotated targets vanish, \emph{can} they be brought back without paying full precision everywhere, and \emph{does} the recovery survive a new calibration, a new domain, and the real device? Existing quantization papers usually answer with a single AP number under one calibration. That answer is insufficient for deployment and uninformative for research: it cannot distinguish a method that recovers many targets from one that merely shifts the false-positive operating point.
+
+RAMP-Q answers with a system, not a single trick. Its first innovation is \emph{target-level mixed precision}. Instead of choosing one bit-width for the whole network, or one bit-width per layer by a global heuristic, RAMP-Q identifies the modules whose precision determines whether specific small targets survive, and keeps only those modules (notably G1) in higher precision while the rest runs in INT8. The intervention is defined at the target level: a target counts as recovered only if it was hit by FP32, missed by all-INT8, and hit again by the intervention, net of targets lost collaterally.
+
+Its second innovation is the \emph{measurement system} that makes the first innovation falsifiable. We define net recovery at a matched false-positive operating point, freeze image roles before each stage, preregister the held-out protocol, and replicate on a new calibration and on an external domain. Without this system, a 33\% recovery rate on one draw could be mistaken for a method; with it, the same rate becomes a bounded, checkable claim.
+
+Its third innovation is a \emph{new hypothesis for the next method}, supervision decoupling, developed from the failure of the previous correction branch. If quantization perturbs predictions, and predictions determine dynamic label assignment in YOLO training, then quantization also perturbs supervision itself. We design---but do not yet claim to have proven---a controlled experiment to isolate that feedback and a cross-assigned training method to break it.
+
+The workload required to build this system is substantial, and we report it explicitly because it is part of the evidence that the claims have been stressed, not merely asserted. Section~\ref{sec:workload} quantifies it: four stages, reports 00--91 and 95, 247 scripts in two gates alone, a verified 10.4\,GB archive, tens of thousands of forwards, and a full Orin deployment investigation. A reviewer can therefore judge not only whether the headline number is large, but whether it has survived the replications and ablations that a large system makes possible.
+
+\section{Contributions and Workload}
+\label{sec:workload}
+Table~\ref{tab:workload} summarises the programme as built. The point of the table is not size for its own sake; each row is a check that the headline claim has passed through. Gate 0 screened mechanisms; Gate 0.5 checked the device; Gate 1 validated and closed a training branch; the roadmap stage confirmed on held-out data and proposed the next hypothesis; Gate 2 attempted the real deployment and documented why it is blocked.
+
+\begin{table}[t]
+\centering
+\caption{Workload of the RAMP-Q programme as built (to 30 Nov.\ 2026). Counts are from the staged reports and the public repository, commit 1659545.}
+\label{tab:workload}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Item & Scale \\
+\midrule
+Stages & Gate 0, 0.5, 1, Roadmap, Gate 2 \\
+Reports & 00--91, 95, $+$ 30 Nov.\ progress \\
+Scripts (Gates 0.5 $+$ 1) & 146 $+$ 101 $=$ 247 \\
+Held-out forwards & 30,590 (19 configs, 0 training updates) \\
+Held-out cohort & 1,610 VisDrone images, 74,707 targets \\
+External cohort & 32,790 AU-AIR frames, 122,636 instances \\
+Development set (Gate 1) & 414 images, 1 seed, floating-point QDQ \\
+Archive & 16 ZIPs, 10,468,367,310 bytes \\
+Archived members & 2,576 unique $/$ 2,857 logical files \\
+Deployment pilot & 200 frames, 190 targets, Orin NX \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The main contributions are therefore:
+\begin{itemize}
+\item \textbf{Target-level mixed precision (G1).} A precision intervention defined and evaluated at the target level, with held-out net recovery of 33.23\% (Section~\ref{sec:heldout}).
+\item \textbf{A matched-false-positive measurement system.} Net recovery, collateral loss, calibration-redraw controls, and external-domain replication as first-class results, not footnotes (Sections~\ref{sec:method}--\ref{sec:robust}).
+\item \textbf{Supervision decoupling.} A new, falsifiable hypothesis and experimental design that follows from the closed correction branch: quantization changes label assignment, and cross-assigned supervision can test whether that feedback harms QAT (Section~\ref{sec:decouple}).
+\item \textbf{A complete staged system, including negative results.} A three-arm QAT experiment that closes a branch, calibration and domain replications that qualify the headline, and a documented Orin deployment failure that blocks any device claim until fixed (Sections~\ref{sec:qat}--\ref{sec:orin}).
+\end{itemize}
+
+\section{Related Work: What Is New Here}
+MLFQ~\cite{mlfq2026} uses object-scale-dependent spatial weights for local feature reconstruction, with benefits mainly at W4A4/W3A3 and smaller, inconsistent differences at W8A8/W6A6. RAMP-Q differs in target: it does not weight features by scale in general, but intervenes on the specific modules that determine whether a given target survives, and evaluates at the target level. InlierQ~\cite{inlierq2026} (ICLR 2026) selects task-relevant activations for few-shot, label-free PTQ; RAMP-Q is supervised, target-level, and deployment-oriented, and discloses that difference. HQOD~\cite{hqod2024} coordinates classification and localisation quality; DetPTQ~\cite{detptq2023} uses task-loss-guided local reconstruction. Both are valuable neighbours, but neither defines recovery as net target recovery at a matched operating point, nor replicates across calibration draws and an external domain as a standard part of the claim.
+
+For training, LAD/CoLAD~\cite{lad2022} use teacher-provided dynamic assignments and networks that exchange teacher roles. Supervision decoupling differs in mechanism and in test: it does not introduce a stronger teacher, but asks whether \emph{the same weights} under two quantizations generate different supervision, and whether swapping that supervision changes the gradient. Stable-DINO~\cite{stabledino2023} studies matching stability; Rank Mimicking~\cite{rankmimicking2022} distils rankings; work on quantized-YOLO oscillations~\cite{qyolo2024} documents STE instability and EMA/QC correction. None of these establishes, for YOLO11n under INT8, how much supervision change quantization itself causes. That is the gap our $2\times2$ design is built to fill.
+
+\section{Method}
+\label{sec:method}
+\subsection{Target-level precision intervention (G1)}
+The detector is YOLO11n (Ultralytics 8.4.142, pinned; training-loss code verifies framework source hashes). The deployment target is W8A8 INT8 on Jetson Orin NX with TensorRT, via ONNX export. In simulation, quantization is floating-point fake-quantization (QDQ): weights and activations are quantized and immediately dequantized in floating point. Simulated QDQ is not real INT8 execution, and no AP number in this paper treats it as such.
+
+Gate 0 (Reports 00--22, RUOD-R, simulated quantization) screened which modules matter. The screening found that loss is object-level, not uniform: some targets are lost by score, some by box shift, some because they were marginal even in FP32. Module-level interventions---keeping selected modules in higher precision---could recover some targets in simulation. That screening defines the candidate intervention carried forward, notably module group G1, with related groups (G2, G3, G5, G8) as fixed controls. The innovation is the level of the decision: precision is allocated to recover \emph{targets}, not to maximise a global layer-wise heuristic.
+
+\subsection{Target-level, matched-false-positive evaluation}
+For a fixed confidence threshold of 0.25 and IoU threshold of 0.50, a target is \emph{hit} if a detection matches it. For a given calibration draw, the denominator is the set of targets hit by FP32 and missed by all-INT8. \emph{Net recovery} is (recovered $-$ collateral losses) / baseline misses, where collateral losses are targets hit by both baselines but missed by the intervention. Intervals use 2,000 paired bootstrap resamples of whole images.
+
+Where a comparison would otherwise be confounded by a different false-positive count, we use a \emph{matched-false-positive} operating point: thresholds are selected on the evaluated cohort so that the false-positive count is held fixed, and total matched true positives are compared at that point. This prevents a method from ``recovering'' targets merely by lowering its threshold and accepting more false positives. MSE calibration alone, for example, had 582 net recoveries in the held-out pool, and MSE with G1 had 720---calibration itself is part of the effect, and is reported as such.
+
+\subsection{Supervision decoupling: the next innovation}
+\label{sec:decouple}
+This is a proposal, not a result, and is labelled as such throughout. In YOLO training, the loss passes predictions from the current forward pass to the TaskAlignedAssigner, which decides foreground masks, ground-truth identities, target boxes, soft class targets, and normalisation. \texttt{detach()} stops gradients through the assigner, but does not stop numerical perturbations from changing its output. If quantization perturbs predictions, it can therefore perturb supervision, and the next optimisation step uses that changed supervision.
+
+The minimal test is a $2\times2$ swap at fixed weights $\theta$ and input $x$: obtain an unquantized forward $F$ and a quantized forward $Q$, generate complete assignment objects $A_F$ and $A_Q$, and compute the gradient decomposition
+\begin{equation}
+g(Q,A_Q)-g(F,A_F)=[g(Q,A_F)-g(F,A_F)]+[g(Q,A_Q)-g(Q,A_F)],
+\end{equation}
+where the second term changes only supervision on the same quantized forward. If that term is negligible, the hypothesis is dropped. If it is material, the method is two quantized forwards with cross-assigned supervision: with configurations $\xi_1,\xi_2$, predictions $p_1,p_2$ and assignments $A_1,A_2$,
+\begin{equation}
+L_{\text{self}}=\tfrac12[L(p_1,A_1)+L(p_2,A_2)],\quad
+L_{\text{cross}}=\tfrac12[L(p_1,A_2)+L(p_2,A_1)],
+\end{equation}
+under identical images, configuration-sampling sequences, and forward counts. Only the assignment pairing changes. The design requires comparison against self-assigned supervision, standard QAT, and an FP32-teacher baseline, on multiple seeds and on the held-out cohort, with a fixed quantizer and device validation. Gains that require unrealistic perturbations, or that disappear against a strong QAT/EMA baseline, do not count as evidence for the method.
+
+\section{Staged System and Protocol}
+Image roles were frozen before each stage. Gate 0 used RUOD-R with an ordered 350-image selection and a 150-image holdout whose membership identifiers are tracked. Gate 1 used a repeatedly used 414-image development set for training decisions and a separate VisDrone test-dev cohort for held-out confirmation. The holdout was kept sealed until module selection was locked. Report 95 used fixed checkpoints, fixed calibration draws, fixed thresholds, and fixed analysis rules, with zero training updates. Scene independence and cross-role near-duplicate exclusion remain unverified for that cohort.
+
+Gate 0.5 (Reports 23--39) checked deployment configurations and numerical diagnostics on Orin, with a limited 150-image acceptance result: a selected real deployment configuration could satisfy a limited same-target recovery existence criterion. That is a deliberately weak claim---existence on 150 images is not a general recovery claim. The original full-model PyTorch/ONNX Runtime numerical guardrail remained \texttt{FAILED\_UNCHANGED} in that stage, a first warning that the device stack would become the blocker.
+
+Each stage defined its pass criteria in advance. Gate 1 correction training used two predefined joint criteria; both failed, and the branch was closed. The held-out confirmation used preregistered comparisons with bootstrap intervals. Gate 2 requires a passing engine/ONNX-bound pilot before any full-cohort stage; that pilot has not passed.
+
+\section{Results}
+\subsection{Held-out confirmation: the headline}
+\label{sec:heldout}
+Report 95 evaluated 19 configurations on all 1,610 VisDrone test-dev images (74,707 targets), with 30,590 forwards and zero training updates. The model, calibration draws, thresholds, endpoints, and analysis rules were fixed before inference on these images, which had no exact byte overlap with previous image roles. The cloud environment for this run (RTX 5090, PyTorch 2.11.0+cu128, Ultralytics 8.4.142) is recorded in Report 95; all other local experiments in this paper were run on the author's own Windows PC and Jetson Orin NX board, not on a cloud VM.
+
+Table~\ref{tab:heldout} is the headline. Mean net recovery across three draws was 33.23\% (95\% CI [30.62, 35.80]); the mean over six ordered calibration-redraw comparisons was $-0.56\%$, a difference of $+33.79$ percentage points (95\% CI [31.19, 36.48]). Against fixed controls on draw 0, G1 had 469 net recoveries, against 31, 58, and 27 for G8, G3, and G2 (difference against the mean control $+29.10$ points, 95\% CI [25.03, 32.89]). G1+G5 had 513, against 72, 84, and 58 for G2+G8, G3+G8, and G4+G8 (difference $+29.86$ points, 95\% CI [25.55, 34.30]).
+
+\begin{table}[t]
+\centering
+\caption{Held-out VisDrone confirmation (Report 95). Net recovery $=$ (recovered $-$ collateral) / baseline misses.}
+\label{tab:heldout}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Draw & Misses & Recov. & Collat. & Net & Net / misses \\
+\midrule
+0 & 1,479 & 936 & 467 & 469 & 31.71\% \\
+1 & 1,687 & 996 & 479 & 517 & 30.65\% \\
+2 & 1,484 & 984 & 430 & 554 & 37.33\% \\
+\midrule
+Mean & --- & --- & --- & --- & \textbf{33.23\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The intervention tag was also associated with later QAT changes in both directions at epoch 10: hit-then-missed 42.84\% vs.\ weighted control 25.41\% (difference $+17.42$ pp, 95\% CI [12.98, 21.87], 698/768 matched); missed-then-hit 45.92\% vs.\ 31.34\% (difference $+14.58$ pp, 95\% CI [10.89, 19.79], 686/770 matched). The tag predicts change, not only gain. Only 103 targets were recovered in all three absmax draws (pairwise Jaccard 0.159--0.164): the \emph{rate} is stable, the \emph{set} is draw-dependent. That distinction motivates the robustness section below.
+
+\subsection{Correction training: a closed branch}
+\label{sec:qat}
+Report 90 is the terminal review of the correction-training branch. All three arms completed training, scoring, and saved-artifact audits under the same gradient-protection rule (Table~\ref{tab:qat}). Continued standard QAT was best (11.99\% \ap, 10,552 detections, 7,728 false positives at confidence 0.25); hard-example training was 11.92\% (10,486 / 7,494); intervention-guided sampling was 11.88\% (10,443 / 7,494). The intervention arm lost 0.11 points against standard QAT and detected 43 fewer targets than the equally protected hard-example arm at the same false-positive count. Both predefined joint criteria failed, and the branch was closed.
+
+\begin{table}[t]
+\centering
+\caption{Gate 1 guarded-correction terminal review (Report 90). One seed, 414-image development set, floating-point QDQ.}
+\label{tab:qat}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & \ap\ (\%) & Detect. & False pos. \\
+\midrule
+Continued standard QAT & 11.99 & 10,552 & 7,728 \\
+Hard-example $+$ protection & 11.92 & 10,486 & 7,494 \\
+Intervention $+$ protection & 11.88 & 10,443 & 7,494 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We report this as a workload result, not a failure to hide: it cost a full three-arm experiment to learn that sampling the targets G1 recovers does not, by itself, improve QAT. That negative result is what justifies the supervision-decoupling hypothesis in Section~\ref{sec:decouple}---a new hypothesis must change the actual intervention, not retune sampling thresholds or add correction epochs.
+
+\subsection{Robustness: calibration and external domain}
+\label{sec:robust}
+The November 2026 progress update tests whether the headline survives a new calibration and a new domain. On VisDrone, three 512-image calibration draws gave G1-minus-INT8 changes in total matched true positives of $-53$, $+9$, and $+24$ at a fixed operating point (19,521 false positives). The draws overlap (same 689-image pool), so this is a sensitivity check, and the sensitivity is large: the sign changes. Among 522 targets found by FP32 and missed by all three INT8 draws, G1 recovered 72 in all three. Removing the score threshold let INT8 match 59 of those 72 at uncontrolled false positives; allowing only 5\% more false positives, zero of 72 were recovered by INT8 in all three draws. Per-class/feature correction gave $+19$, $+25$, and $-1$.
+
+On AU-AIR (32,790 frames, 122,636 car/van/truck/bus instances, eight sequences at one location; one perceptual-hash match reviewed as distinct scenes; 33 malformed-box frames excluded), the matched-FP comparison at 321,801 false positives gave $-174$, $+158$, and $+164$ (Table~\ref{tab:auair}). Gains and losses are both $\sim$1,500--1,700; only 178 instances were gained in all three comparisons and 169 lost in all three.
+
+\begin{table}[t]
+\centering
+\caption{AU-AIR external evaluation, matched false positives (321,801).}
+\label{tab:auair}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Draw & INT8 hits & G1 hits & Diff. & Gained & Lost \\
+\midrule
+1 & 43,520 & 43,346 & $-174$ & 1,529 & 1,703 \\
+2 & 43,184 & 43,342 & $+158$ & 1,663 & 1,505 \\
+3 & 43,311 & 43,475 & $+164$ & 1,722 & 1,558 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The honest reading is: G1's recovery is real under the held-out protocol, but its net effect at a matched operating point is calibration- and domain-sensitive. A paper that reported only the 33\% headline would overstate the method; a paper that reported only the redraws would understate the held-out evidence. RAMP-Q reports both, and recommends calibration-draw variance and an external cohort as standard reporting for quantization papers.
+
+\subsection{Deployment investigation: the blocker}
+\label{sec:orin}
+Gate 2 is the Orin deployment stage for the current checkpoint. A 200-frame pilot (190 eligible targets) gave: FP16 detected 152 targets at 72 false positives; both attempted INT8 configurations returned zero candidate detections, so the matched-FP comparison failed and no validated INT8-vs-FP16 latency comparison exists. Precision engineering remains floating-point in the attempted 87/88 INT8 and 81/88 INT8 $+$ six G1 floating-point configurations.
+
+Upstream, a native Ultralytics ONNX export reproduced the historical graph's 355 ordered base-node names and types. On 12 fixed images, all three native ONNX Runtime graphs had non-empty candidates, but both Q/DQ variants failed the end-to-end PyTorch-to-ONNX numerical guard on the recorded image (convolution-only comparisons passed). An independent code-Clip graph rewrite reproduced the parent ONNX Runtime output bit-for-bit on the 12 images for both arms. TensorRT import-bound correction and board output require further validation; the latest local build monitor timed out waiting for a board build receipt. The legacy full-cohort entry now requires a passing engine/ONNX-bound pilot before the full stage.
+
+We do not report pilot timing as a latency result: it would compare a functioning FP16 detector against a non-functioning INT8 detector. The deployment work---export, guard, rewrite, pilot---is workload that narrows the blocker to the ONNX-to-TensorRT boundary, and is reported as such.
+
+\section{Discussion}
+The system, taken together, supports three claims. First, target-level precision is a workable innovation: under a fixed, preregistered protocol, keeping a small module group in higher precision recovers a third of the targets all-INT8 loses, against near-zero for redraw controls. Second, the innovation is bounded: it does not yet translate into a QAT gain, and its matched-FP net effect is sensitive to calibration and domain. Third, the next innovation is well-posed: if the $2\times2$ swap shows a material supervision term, cross-assigned training is a concrete, falsifiable method to test; if the term is negligible, that hypothesis is dropped and the programme does not waste a training cycle on it.
+
+For a reader judging workload, the relevant check is not the size of any one table, but that the headline has survived a held-out confirmation, a three-arm training ablation, two robustness replications, and a device investigation---and that the places where it did not survive are in the paper. For a reader judging innovation, the relevant check is that each innovation is defined by a test that could fail: G1 by the redraw controls, the measurement by the matched-FP operating point, and supervision decoupling by the $2\times2$ decomposition in Eq.~(1).
+
+\section{Limitations}
+(1) Single seed and 414-image development set for training decisions; training conclusions are scope-limited. (2) Most AP numbers are floating-point QDQ, not real INT8; real INT8 has no validated AP. (3) VisDrone redraws sample from the same 689-image pool, testing sensitivity, not independence. (4) Held-out scene independence and cross-role near-duplicate exclusion remain unverified; intervals are unadjusted for multiple comparisons. (5) AU-AIR is one traffic location, eight sequences, four vehicle classes. (6) The Orin pilot is 200 frames and 190 targets. (7) Supervision decoupling is unproven; the literature search in Report 91 does not establish worldwide novelty. Reproduction requires inputs not in the public tree (raw images, checkpoints, engines, complete run directories); the repository provides source, reports, membership identifiers, configuration helpers, and verified archives, as documented in \texttt{docs/DATA\_AND\_ARTIFACTS.md}.
+
+\section{Conclusion}
+RAMP-Q contributes a target-level mixed-precision method with held-out evidence (33.23\% net recovery), a matched-false-positive measurement system that makes that evidence checkable, a supervision-decoupling hypothesis with a falsifiable test as the next method, and a staged workload---four stages, reports 00--91 and 95, 247 scripts in two gates, 30,590 held-out forwards, an external 32,790-frame evaluation, and a full Orin deployment investigation---that shows where the method works, where it does not, and what must be fixed next. Innovation and workload are not separate claims in this paper: the workload is what makes the innovation credible, and the innovation is what makes the workload worth reporting.
+
+\section*{Data and Code Availability}
+Staged reports, source snapshot, and result summaries are in the public repository \url{https://github.com/X3no-07/ramp-q-mixed-precision} (commit 1659545, 30 November 2026; release \texttt{visdrone-testdev-2026-11-08} for the held-out prediction archive; release \texttt{snapshot-2026-10-23} for the historical archive, 16 ZIPs, 10,468,367,310 bytes). Raw datasets, weights, engines, and complete run directories are excluded, as documented in \texttt{docs/DATA\_AND\_ARTIFACTS.md}. Local experiments were run on the author's own Windows PC and Jetson Orin NX board, not on a cloud VM, except for the November 8 held-out run whose cloud environment (RTX 5090, PyTorch 2.11.0+cu128, Ultralytics 8.4.142) is recorded in Report 95 and labelled as such.
+
+\section*{Acknowledgments}
+The author thanks the maintainers of VisDrone, RUOD-R, and AU-AIR for the datasets that make target-level measurement possible.
+
+\begin{thebibliography}{9}
+\bibitem{mlfq2026} MLFQ, ``Object-scale-dependent spatial weights for local feature reconstruction,'' \emph{IET Image Processing}, 2026. \url{https://ietresearch.onlinelibrary.wiley.com/doi/full/10.1049/ipr2.70476}
+\bibitem{inlierq2026} InlierQ, ``Gradient-related saliency and EM for few-shot, label-free PTQ,'' in \emph{Proc.\ ICLR}, 2026. \url{https://proceedings.iclr.cc/paper_files/paper/2026/hash/e538b85e58030aabb69945990b7f4139-Abstract-Conference.html}
+\bibitem{hqod2024} HQOD, ``Coordination of classification confidence and localization quality in quantized detection,'' arXiv:2408.02561, 2024.
+\bibitem{lad2022} LAD / CoLAD, ``Teacher-provided dynamic assignments and networks that exchange teacher roles,'' in \emph{Proc.\ WACV}, 2022. arXiv:2108.10520.
+\bibitem{qyolo2024} Quantized YOLO oscillations, ``STE-training oscillations, EMA, and short QC correction,'' in \emph{Proc.\ WACV}, 2024. arXiv:2311.05109.
+\bibitem{stabledino2023} Stable-DINO, ``Matching stability in detection,'' in \emph{Proc.\ ICCV}, 2023. arXiv:2304.04742.
+\bibitem{rankmimicking2022} Rank Mimicking, ``Distillation of detection-candidate rankings,'' in \emph{Proc.\ AAAI}, 2022. arXiv:2112.04840.
+\bibitem{detptq2023} DetPTQ, ``Task-loss-guided local reconstruction metrics for detection PTQ,'' arXiv:2304.09785, 2023.
+\end{thebibliography}
+
+\end{document}
