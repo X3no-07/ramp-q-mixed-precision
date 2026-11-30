@@ -1,0 +1,145 @@
+{
+  "scope": "Native export CPU/CUDA Q/DQ preflight, one VisDrone test-dev image; PE convolution kept floating-point.",
+  "calibration_seed": 20261123,
+  "graphs": {
+    "fp16": {
+      "file": "model_fp16.onnx",
+      "sha256": "5a4a1923563ab60eae441373b4b6a8feabe354f462b0620956764b2b2560540f"
+    },
+    "int8": {
+      "file": "model_int8.onnx",
+      "sha256": "fd8f488296f20723f07bd70a09dd79745a2030bed08ed3a7c88ca16dd436af85"
+    },
+    "int8_g1": {
+      "file": "model_int8_g1.onnx",
+      "sha256": "ccc8b3a9e3d83c1e2e5dd0c2165c36ef69b463cc7df60bf866a6aaeaa95bbc57"
+    }
+  },
+  "activation_scales_identical_outside_g1": true,
+  "local_qdq_preflight": {
+    "int8": {
+      "image_id": "testdev/0000006_00159_d_0000001",
+      "shape_reference": [
+        1,
+        14,
+        8400
+      ],
+      "shape_comparison": [
+        1,
+        14,
+        8400
+      ],
+      "finite": true,
+      "restored_g1": false,
+      "cpu": {
+        "boxes": {
+          "rtol": 0.005,
+          "atol": 0.5,
+          "violations": 8147,
+          "max_absolute_error": 78.23907470703125,
+          "max_error_over_tolerance": 69.80683395425741,
+          "elements_above_half_tolerance": 13398
+        },
+        "scores": {
+          "rtol": 0.02,
+          "atol": 0.002,
+          "violations": 556,
+          "max_absolute_error": 0.12819135189056396,
+          "max_error_over_tolerance": 30.626851886164296,
+          "elements_above_half_tolerance": 857
+        }
+      },
+      "cuda": {
+        "boxes": {
+          "rtol": 0.005,
+          "atol": 0.5,
+          "violations": 10323,
+          "max_absolute_error": 80.26275634765625,
+          "max_error_over_tolerance": 72.26481170359955,
+          "elements_above_half_tolerance": 15312
+        },
+        "scores": {
+          "rtol": 0.02,
+          "atol": 0.002,
+          "violations": 661,
+          "max_absolute_error": 0.17726458609104156,
+          "max_error_over_tolerance": 36.50207579883337,
+          "elements_above_half_tolerance": 995
+        }
+      },
+      "graph_semantics": {
+        "worst_relative_conv_only_difference": 2.0283094487486256e-06,
+        "worst_layer": "model.9.cv2.conv",
+        "convolutions_compared": 88,
+        "criterion": "same inputs and same fake-quantised weights, only the conv arithmetic compared",
+        "pass": true
+      },
+      "graph_semantics_match": true,
+      "end_to_end_numerical_guard_pass": false,
+      "status": "LOCAL_QDQ_PREFLIGHT_FAILED",
+      "note": "Convolution-only and end-to-end comparisons are separate measurements. The end-to-end comparison includes rounding and other backend differences."
+    },
+    "int8_g1": {
+      "image_id": "testdev/0000006_00159_d_0000001",
+      "shape_reference": [
+        1,
+        14,
+        8400
+      ],
+      "shape_comparison": [
+        1,
+        14,
+        8400
+      ],
+      "finite": true,
+      "restored_g1": true,
+      "cpu": {
+        "boxes": {
+          "rtol": 0.005,
+          "atol": 0.5,
+          "violations": 8165,
+          "max_absolute_error": 43.360382080078125,
+          "max_error_over_tolerance": 42.769794380949925,
+          "elements_above_half_tolerance": 13154
+        },
+        "scores": {
+          "rtol": 0.02,
+          "atol": 0.002,
+          "violations": 561,
+          "max_absolute_error": 0.12984883785247803,
+          "max_error_over_tolerance": 24.791881676745742,
+          "elements_above_half_tolerance": 891
+        }
+      },
+      "cuda": {
+        "boxes": {
+          "rtol": 0.005,
+          "atol": 0.5,
+          "violations": 9076,
+          "max_absolute_error": 36.366729736328125,
+          "max_error_over_tolerance": 30.401590018750888,
+          "elements_above_half_tolerance": 14314
+        },
+        "scores": {
+          "rtol": 0.02,
+          "atol": 0.002,
+          "violations": 641,
+          "max_absolute_error": 0.12440380454063416,
+          "max_error_over_tolerance": 29.6350878722381,
+          "elements_above_half_tolerance": 990
+        }
+      },
+      "graph_semantics": {
+        "worst_relative_conv_only_difference": 2.042025941059801e-06,
+        "worst_layer": "model.9.cv2.conv",
+        "convolutions_compared": 88,
+        "criterion": "same inputs and same fake-quantised weights, only the conv arithmetic compared",
+        "pass": true
+      },
+      "graph_semantics_match": true,
+      "end_to_end_numerical_guard_pass": false,
+      "status": "LOCAL_QDQ_PREFLIGHT_FAILED",
+      "note": "Convolution-only and end-to-end comparisons are separate measurements. The end-to-end comparison includes rounding and other backend differences."
+    }
+  }
+}

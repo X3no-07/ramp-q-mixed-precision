@@ -1,0 +1,308 @@
+{
+  "description": "Three local Q/DQ runs. Draws 2 and 3 are replays of identical 512-image ranges, verified against AU-AIR contract.",
+  "runs": [
+    {
+      "seed": 20261123,
+      "draw_source": "20261123T134155Z_full_phm1ak89",
+      "result": {
+        "status": "completed",
+        "mode": "full",
+        "images": 1610,
+        "eligible_targets": 74707,
+        "calibration_forwards": 1024,
+        "evaluation_forwards": 8050,
+        "smoke_repeat_forwards": 0,
+        "training_updates": 0,
+        "scope": "Local CUDA Q/DQ simulation; exploratory VisDrone test-dev target matching.",
+        "fp32_budget": 19521,
+        "models": [
+          {
+            "arm": "fp32",
+            "fp": 19521,
+            "hits": 25674,
+            "detections": 46139,
+            "cutoff": 0.25,
+            "tie_prefix": null
+          },
+          {
+            "arm": "int8_small",
+            "fp": 19521,
+            "hits": 25371,
+            "detections": 45769,
+            "cutoff": 0.26050445437431335,
+            "tie_prefix": null
+          },
+          {
+            "arm": "g1_small",
+            "fp": 19521,
+            "hits": 25302,
+            "detections": 45698,
+            "cutoff": 0.2613562345504761,
+            "tie_prefix": null
+          },
+          {
+            "arm": "int8_large",
+            "fp": 19521,
+            "hits": 25427,
+            "detections": 45834,
+            "cutoff": 0.25841039419174194,
+            "tie_prefix": null
+          },
+          {
+            "arm": "g1_large",
+            "fp": 19521,
+            "hits": 25374,
+            "detections": 45786,
+            "cutoff": 0.26109763979911804,
+            "tie_prefix": null
+          }
+        ],
+        "comparisons": [
+          {
+            "fp32_hits_missed_by_baseline": 1049,
+            "recovered": 478,
+            "collateral": 400,
+            "net": 78,
+            "gross_recovery_fraction": 0.45567206863679693,
+            "net_recovery_fraction": 0.07435653002859867,
+            "baseline_fp": 19521,
+            "candidate_fp": 19521,
+            "image_bootstrap_ci95": [
+              0.01532887903483541,
+              0.12820817490494293
+            ],
+            "prefix_bootstrap_ci95": [
+              0.008598196098196098,
+              0.1377030135801174
+            ],
+            "calibration_images": 64,
+            "equal_fp": true
+          },
+          {
+            "fp32_hits_missed_by_baseline": 1028,
+            "recovered": 454,
+            "collateral": 334,
+            "net": 120,
+            "gross_recovery_fraction": 0.44163424124513617,
+            "net_recovery_fraction": 0.11673151750972763,
+            "baseline_fp": 19521,
+            "candidate_fp": 19521,
+            "image_bootstrap_ci95": [
+              0.0644461632872229,
+              0.1688200968548147
+            ],
+            "prefix_bootstrap_ci95": [
+              0.04495375846456514,
+              0.15642845842936418
+            ],
+            "calibration_images": 512,
+            "equal_fp": true
+          }
+        ],
+        "decision": "先复核校准样本抽取的影响"
+      }
+    },
+    {
+      "seed": 20261124,
+      "draw_source": "20261126T155835Z_full_j2fymf5o",
+      "result": {
+        "status": "completed",
+        "mode": "full",
+        "images": 1610,
+        "eligible_targets": 74707,
+        "calibration_forwards": 1024,
+        "evaluation_forwards": 8050,
+        "smoke_repeat_forwards": 0,
+        "training_updates": 0,
+        "scope": "Local CUDA Q/DQ simulation; exploratory VisDrone test-dev target matching.",
+        "fp32_budget": 19521,
+        "models": [
+          {
+            "arm": "fp32",
+            "fp": 19521,
+            "hits": 25674,
+            "detections": 46139,
+            "cutoff": 0.25,
+            "tie_prefix": null
+          },
+          {
+            "arm": "int8_small",
+            "fp": 19521,
+            "hits": 25379,
+            "detections": 45775,
+            "cutoff": 0.2554444968700409,
+            "tie_prefix": null
+          },
+          {
+            "arm": "g1_small",
+            "fp": 19521,
+            "hits": 25389,
+            "detections": 45784,
+            "cutoff": 0.25656723976135254,
+            "tie_prefix": null
+          },
+          {
+            "arm": "int8_large",
+            "fp": 19521,
+            "hits": 25371,
+            "detections": 45785,
+            "cutoff": 0.2636478841304779,
+            "tie_prefix": null
+          },
+          {
+            "arm": "g1_large",
+            "fp": 19521,
+            "hits": 25380,
+            "detections": 45789,
+            "cutoff": 0.26618659496307373,
+            "tie_prefix": null
+          }
+        ],
+        "comparisons": [
+          {
+            "fp32_hits_missed_by_baseline": 1019,
+            "recovered": 474,
+            "collateral": 343,
+            "net": 131,
+            "gross_recovery_fraction": 0.465161923454367,
+            "net_recovery_fraction": 0.12855740922473013,
+            "baseline_fp": 19521,
+            "candidate_fp": 19521,
+            "image_bootstrap_ci95": [
+              0.07526804915514593,
+              0.18181818181818182
+            ],
+            "prefix_bootstrap_ci95": [
+              0.04255735809254708,
+              0.17974611432277912
+            ],
+            "calibration_images": 64,
+            "equal_fp": true
+          },
+          {
+            "fp32_hits_missed_by_baseline": 1061,
+            "recovered": 495,
+            "collateral": 349,
+            "net": 146,
+            "gross_recovery_fraction": 0.4665409990574929,
+            "net_recovery_fraction": 0.13760603204524033,
+            "baseline_fp": 19521,
+            "candidate_fp": 19521,
+            "image_bootstrap_ci95": [
+              0.08607299875451274,
+              0.18916628956581796
+            ],
+            "prefix_bootstrap_ci95": [
+              0.06808277990696586,
+              0.1823029079531416
+            ],
+            "calibration_images": 512,
+            "equal_fp": true
+          }
+        ],
+        "decision": "先复核校准样本抽取的影响"
+      }
+    },
+    {
+      "seed": 20261125,
+      "draw_source": "20261126T160409Z_full_2jk_6ma4",
+      "result": {
+        "status": "completed",
+        "mode": "full",
+        "images": 1610,
+        "eligible_targets": 74707,
+        "calibration_forwards": 1024,
+        "evaluation_forwards": 8050,
+        "smoke_repeat_forwards": 0,
+        "training_updates": 0,
+        "scope": "Local CUDA Q/DQ simulation; exploratory VisDrone test-dev target matching.",
+        "fp32_budget": 19521,
+        "models": [
+          {
+            "arm": "fp32",
+            "fp": 19521,
+            "hits": 25674,
+            "detections": 46139,
+            "cutoff": 0.25,
+            "tie_prefix": null
+          },
+          {
+            "arm": "int8_small",
+            "fp": 19521,
+            "hits": 25333,
+            "detections": 45715,
+            "cutoff": 0.25695914030075073,
+            "tie_prefix": null
+          },
+          {
+            "arm": "g1_small",
+            "fp": 19521,
+            "hits": 25369,
+            "detections": 45745,
+            "cutoff": 0.25867578387260437,
+            "tie_prefix": null
+          },
+          {
+            "arm": "int8_large",
+            "fp": 19521,
+            "hits": 25361,
+            "detections": 45774,
+            "cutoff": 0.25301501154899597,
+            "tie_prefix": null
+          },
+          {
+            "arm": "g1_large",
+            "fp": 19521,
+            "hits": 25385,
+            "detections": 45778,
+            "cutoff": 0.25619831681251526,
+            "tie_prefix": null
+          }
+        ],
+        "comparisons": [
+          {
+            "fp32_hits_missed_by_baseline": 1072,
+            "recovered": 481,
+            "collateral": 307,
+            "net": 174,
+            "gross_recovery_fraction": 0.44869402985074625,
+            "net_recovery_fraction": 0.1623134328358209,
+            "baseline_fp": 19521,
+            "candidate_fp": 19521,
+            "image_bootstrap_ci95": [
+              0.11481309978561491,
+              0.21159153633854647
+            ],
+            "prefix_bootstrap_ci95": [
+              0.13069862890131698,
+              0.19590673111349802
+            ],
+            "calibration_images": 64,
+            "equal_fp": true
+          },
+          {
+            "fp32_hits_missed_by_baseline": 1069,
+            "recovered": 483,
+            "collateral": 321,
+            "net": 162,
+            "gross_recovery_fraction": 0.45182413470533206,
+            "net_recovery_fraction": 0.15154349859681945,
+            "baseline_fp": 19521,
+            "candidate_fp": 19521,
+            "image_bootstrap_ci95": [
+              0.1014218009478673,
+              0.19944600455245526
+            ],
+            "prefix_bootstrap_ci95": [
+              0.08443233082706768,
+              0.21368457101658253
+            ],
+            "calibration_images": 512,
+            "equal_fp": true
+          }
+        ],
+        "decision": "先复核校准样本抽取的影响"
+      }
+    }
+  ]
+}

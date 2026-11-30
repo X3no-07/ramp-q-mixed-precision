@@ -1,0 +1,160 @@
+{
+  "status": "completed",
+  "contract_sha256": "4ded7cc069f48737429f7440a71c894bff9d04a8ee9ba129e4e61d7780d62031",
+  "images": 32790,
+  "scene_image_counts": {
+    "Skejby intersection, Aarhus, Denmark": 32790
+  },
+  "eligible_targets": 122636,
+  "evaluated_categories": [
+    4,
+    5,
+    6,
+    9
+  ],
+  "fp32_budget": 321801,
+  "model_forwards": 229530,
+  "training_updates": 0,
+  "models": {
+    "fp32": {
+      "fixed": {
+        "hits": 46310,
+        "fp": 321801,
+        "detections": 368111
+      },
+      "matched": {
+        "hits": 46310,
+        "fp": 321801,
+        "detections": 368111,
+        "cutoff": 0.25,
+        "tie_prefix": null
+      }
+    },
+    "int8_1": {
+      "fixed": {
+        "hits": 43906,
+        "fp": 337467,
+        "detections": 381373
+      },
+      "matched": {
+        "hits": 43520,
+        "fp": 321801,
+        "detections": 365321,
+        "cutoff": 0.2644011974334717,
+        "tie_prefix": 14
+      }
+    },
+    "g1_1": {
+      "fixed": {
+        "hits": 43964,
+        "fp": 346387,
+        "detections": 390351
+      },
+      "matched": {
+        "hits": 43346,
+        "fp": 321801,
+        "detections": 365147,
+        "cutoff": 0.27258872985839844,
+        "tie_prefix": 17
+      }
+    },
+    "int8_2": {
+      "fixed": {
+        "hits": 43795,
+        "fp": 348063,
+        "detections": 391858
+      },
+      "matched": {
+        "hits": 43184,
+        "fp": 321801,
+        "detections": 364985,
+        "cutoff": 0.2736949622631073,
+        "tie_prefix": 1
+      }
+    },
+    "g1_2": {
+      "fixed": {
+        "hits": 44073,
+        "fp": 352634,
+        "detections": 396707
+      },
+      "matched": {
+        "hits": 43342,
+        "fp": 321801,
+        "detections": 365143,
+        "cutoff": 0.2777540385723114,
+        "tie_prefix": 6
+      }
+    },
+    "int8_3": {
+      "fixed": {
+        "hits": 43554,
+        "fp": 330968,
+        "detections": 374522
+      },
+      "matched": {
+        "hits": 43311,
+        "fp": 321801,
+        "detections": 365112,
+        "cutoff": 0.25839030742645264,
+        "tie_prefix": 2
+      }
+    },
+    "g1_3": {
+      "fixed": {
+        "hits": 43892,
+        "fp": 338428,
+        "detections": 382320
+      },
+      "matched": {
+        "hits": 43475,
+        "fp": 321801,
+        "detections": 365276,
+        "cutoff": 0.2651832103729248,
+        "tie_prefix": 1
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "draw_index": 1,
+      "int8_fp": 321801,
+      "g1_fp": 321801,
+      "exact_fp_budget": true,
+      "all_gained": 1529,
+      "all_lost": 1703,
+      "delta_hits": -174,
+      "fp32_hit_gained": 1099,
+      "fp32_hit_lost": 1088
+    },
+    {
+      "draw_index": 2,
+      "int8_fp": 321801,
+      "g1_fp": 321801,
+      "exact_fp_budget": true,
+      "all_gained": 1663,
+      "all_lost": 1505,
+      "delta_hits": 158,
+      "fp32_hit_gained": 1292,
+      "fp32_hit_lost": 871
+    },
+    {
+      "draw_index": 3,
+      "int8_fp": 321801,
+      "g1_fp": 321801,
+      "exact_fp_budget": true,
+      "all_gained": 1722,
+      "all_lost": 1558,
+      "delta_hits": 164,
+      "fp32_hit_gained": 1291,
+      "fp32_hit_lost": 899
+    }
+  ],
+  "repeatability": {
+    "all_three_gained": 178,
+    "all_three_lost": 169,
+    "fp32_hit_all_three_gained": 144,
+    "fp32_hit_all_three_lost": 91
+  },
+  "target_hits_sha256": "b6128d4a43536fdb5b6f1a923775a62bfcc95de65eb3726cb96a295692ce4f47"
+}

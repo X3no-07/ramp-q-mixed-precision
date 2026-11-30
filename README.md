@@ -6,6 +6,7 @@ This English edition was prepared on **November 2, 2026**, from the October 29 s
 
 ## Start here
 
+- [November 30 calibration, AU-AIR, and Orin deployment progress](docs/PROGRESS_2026_11_30.md)
 - [Current status and research decisions](docs/STATUS.md)
 - [Latest VisDrone held-out confirmation](04_research_roadmap/docs/95_visdrone_held_out_confirmation.md)
 - [VisDrone prediction archive and download instructions](results/visdrone_testdev_20261108/README.md#download-and-verify)

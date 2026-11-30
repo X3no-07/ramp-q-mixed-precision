@@ -1,5 +1,7 @@
 # Current status and next steps
 
+**November 30 update:** Local calibration and an external AU-AIR matched-false-positive evaluation are complete. The current-checkpoint Orin TensorRT pilot has not passed numerical or detection validation. See [November progress and results](PROGRESS_2026_11_30.md).
+
 **Research snapshot: October 29, 2026. English edition: November 2, 2026.** The November 8 held-out confirmation extends the measurement evidence. Report 90 and the Gate 1 v54 state record define the outcome of the correction training branch.
 
 ## Held-out confirmation

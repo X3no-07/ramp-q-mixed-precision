@@ -1,0 +1,76 @@
+{
+  "schema": "rampq.gate2.final_summary/v1",
+  "status": "completed",
+  "cohort": "VisDrone2019-DET / AU-AIR 2019 Skejby intersection",
+  "images": 200,
+  "eligible_targets": 190,
+  "evaluated_categories": [
+    4,
+    5,
+    6,
+    9
+  ],
+  "reference_engine": "fp16",
+  "fp_budget": 72,
+  "match_iou": 0.5,
+  "reference_threshold": 0.25,
+  "nms_candidate_floor": 0.001,
+  "equal_fp_tie_order": "Archived image order, then saved detection order within each image.",
+  "operating_points": {
+    "fp16": {
+      "fixed": {
+        "hits": 152,
+        "fp": 72,
+        "detections": 224
+      },
+      "matched": {
+        "hits": 152,
+        "fp": 72,
+        "detections": 224,
+        "cutoff": 0.25,
+        "tie_prefix": null
+      }
+    },
+    "int8_d1": {
+      "fixed": {
+        "hits": 0,
+        "fp": 0,
+        "detections": 0
+      },
+      "matched": {
+        "hits": 0,
+        "fp": 0,
+        "detections": 0,
+        "cutoff": 1.0,
+        "tie_prefix": null
+      }
+    },
+    "int8_g1_d1": {
+      "fixed": {
+        "hits": 0,
+        "fp": 0,
+        "detections": 0
+      },
+      "matched": {
+        "hits": 0,
+        "fp": 0,
+        "detections": 0,
+        "cutoff": 1.0,
+        "tie_prefix": null
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "draw": 1,
+      "int8_fp": 0,
+      "g1_fp": 0,
+      "exact_fp_budget": false
+    }
+  ],
+  "repeatability": null,
+  "primary_metric": "G1 minus full INT8 in total true positives at the floating-point engine's false-positive count, over all eligible targets",
+  "detections_sha256": "9ce081693aa56ed2ea6faa01c9139bc341e7352cb9b579bddc106d3613c8d5c3",
+  "scorer_sha256": "d60c0531053610cae14966e474caab0b7e545e0a439fa52dab6cec33f196f5ec",
+  "matcher_sha256": "22dbd3e555e12020d89ab14f59f5c034b237a38f09cebd98e60e1db9bdd3eb44"
+}
