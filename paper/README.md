@@ -1,5 +1,7 @@
 # RAMP-Q Paper v2 (bilingual)
 
+[December 2 bilingual evidence supplement / 12 月 2 日中英双语证据补充](../docs/PROGRESS_2026_12_02.md)
+
 - `main.tex` — English version, IEEEtran conference format, 5 pages. Innovation + workload version.
 - `main-cn.tex` — Chinese version, ctexart + XeLaTeX, 10 pages A4. Same data, tables, formulas and conclusions as the English version.
 
