@@ -1,0 +1,21 @@
+# COCO2017 frozen replication protocol, v1
+
+## Claim and data boundary
+This is a cross-dataset method replication of RUOD W8A8 QAT, not a device benchmark or a claim that COCO is novel to the base detector. Official Ultralytics COCO-pretrained YOLOv8n and YOLO11n, if used, were trained on COCO train2017; val2017 may also have influenced checkpoint or recipe selection. We hold val2017 out from the new quantization experiment, not necessarily from base-model development. Record exact checkpoint origin and SHA-256. No underwater-trained 10-class weights are converted into 80-class COCO weights.
+
+Use official train2017 annotations to hash-rank image IDs with a fixed salt, then allocate separate ordered blocks: calibration draws of 128 images each, 200 threshold images, and 6,591 screening/train images. No replacement or additional calls to image selection based on observed metrics. Calibration is per architecture and per input resolution; quantify anchor index ordering and verify training-time simulated W8A8 forward against the frozen inference wrappers before comparing arms. Train on the same image schedule in each arm of the same seed. Obtain val2017 only after freezing method, checkpoints, thresholds, and evaluator hashes, or keep it inaccessible to the adaptation scripts. Do not replace randomly selected missing/corrupt train files silently.
+
+## Core comparison and stopping rules
+First verify the 80-class detection head and class map against the official detector names. Use official COCO category IDs in the evaluator; exclude crowds from actual positive training anchors, and honor COCO crowd/ignore handling when assigning metric true/false positives. Distinguish the diagnostic condition's small box area (original box w*h at most 1024 px^2) from official COCOeval small area semantics (annotation area).
+
+Compare ordinary QAT, historical generic hard-example rank QAT, and G1-verified diagnostic rank QAT, seeds 711/712/713, 256 steps, same optimizer, start, and input schedule per seed. Use the original generic control from the RUOD 18-run study. The stricter counterfactual control has inadequate support in the RUOD first model and this replication is not a causal test of the G1 selection criterion. The predeclared first stage is YOLOv8n; YOLO11n may be run later under the same precommitted protocol without adapting to the first-stage results. Recompute activation ranges from the COCO training calibration split; do not reuse RUOD ranges. The two calibration draws must identify stable pairs in at least 25 distinct screening images per model. If the two calibration draws yield fewer than 25 stable screening images for a model, stop for insufficient training support and report it explicitly, without inspecting val. Diagnose G1 per architecture from architecture-level module names, verified by output and quant wrapper tests; do not retroactively alter the layers after inspecting val.
+
+Treat validation as a single frozen assessment: COCO bbox AP/AP50/AP75, size AP/AR (maxDets and score floor locked and recorded), small and all-object recall at 2/4/6 FP/image, with per-seed and mean-arm deltas over the three seeds. Run with a score floor of 0.001, IoU-NMS threshold 0.60, global pre-COCOeval cap 300 detections per image, official evaluator maxDets defaults. If a site's chosen operating point lies beyond this detection stream, mark it unavailable. Exact common attainable FP point must not split equal scores; report actual FP count. Separately report threshold-transfer counts with cuts determined only on 200 training threshold images. Publish null or adverse outcomes. Protect-other-objects arms should only be incorporated under a separately frozen protocol, not selected retrospectively from these val results.
+
+## Official sources
+- https://cocodataset.org/#download
+- https://cocodataset.org/dataset/detection-eval.htm
+- https://docs.ultralytics.com/datasets/detect/coco/
+- https://github.com/cocodataset/cocoapi
+
+Current scope: design and preparation. Until model, train, evaluation, and release artifacts have been verified, this folder contains no efficacy result. The train manifest is intentionally not a COCO test manifest, and its annotation archive is not for publication.

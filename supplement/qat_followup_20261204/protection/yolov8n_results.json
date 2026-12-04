@@ -1,0 +1,396 @@
+{
+  "scope": "Simulated W8A8; existing internal held-out set; no device testing",
+  "model": "yolov8n",
+  "images": 1850,
+  "small_targets": 6587,
+  "all_targets": 23741,
+  "stable_non_small_description": "Held-out subset detected by each ordinary QAT seed, descriptive only",
+  "stable_non_small_targets": 8744,
+  "nominal_fp": 7400,
+  "exact_equal_fp": 7398,
+  "no_ties_split": true,
+  "main_results": {
+    "711_ordinary_qat": {
+      "cut": 0.23559100925922394,
+      "hits": 10395,
+      "fp": 7398,
+      "small_hits": 1375,
+      "non_small_hits": 9020
+    },
+    "711_ordinary_protected": {
+      "cut": 0.2351977527141571,
+      "hits": 10395,
+      "fp": 7398,
+      "small_hits": 1373,
+      "non_small_hits": 9022
+    },
+    "711_diagnostic_rank_qat": {
+      "cut": 0.23140926659107208,
+      "hits": 10390,
+      "fp": 7398,
+      "small_hits": 1379,
+      "non_small_hits": 9011
+    },
+    "711_diagnostic_protected": {
+      "cut": 0.23402658104896545,
+      "hits": 10431,
+      "fp": 7398,
+      "small_hits": 1374,
+      "non_small_hits": 9057
+    },
+    "712_ordinary_qat": {
+      "cut": 0.23690202832221985,
+      "hits": 10445,
+      "fp": 7398,
+      "small_hits": 1427,
+      "non_small_hits": 9018
+    },
+    "712_ordinary_protected": {
+      "cut": 0.2405853271484375,
+      "hits": 10442,
+      "fp": 7398,
+      "small_hits": 1417,
+      "non_small_hits": 9025
+    },
+    "712_diagnostic_rank_qat": {
+      "cut": 0.23712484538555145,
+      "hits": 10478,
+      "fp": 7398,
+      "small_hits": 1410,
+      "non_small_hits": 9068
+    },
+    "712_diagnostic_protected": {
+      "cut": 0.2362619787454605,
+      "hits": 10458,
+      "fp": 7398,
+      "small_hits": 1417,
+      "non_small_hits": 9041
+    },
+    "713_ordinary_qat": {
+      "cut": 0.2333652824163437,
+      "hits": 10418,
+      "fp": 7398,
+      "small_hits": 1383,
+      "non_small_hits": 9035
+    },
+    "713_ordinary_protected": {
+      "cut": 0.23473162949085236,
+      "hits": 10427,
+      "fp": 7398,
+      "small_hits": 1395,
+      "non_small_hits": 9032
+    },
+    "713_diagnostic_rank_qat": {
+      "cut": 0.23276880383491516,
+      "hits": 10488,
+      "fp": 7398,
+      "small_hits": 1411,
+      "non_small_hits": 9077
+    },
+    "713_diagnostic_protected": {
+      "cut": 0.23425710201263428,
+      "hits": 10492,
+      "fp": 7398,
+      "small_hits": 1423,
+      "non_small_hits": 9069
+    }
+  },
+  "paired_deltas": {
+    "711": {
+      "ordinary_protection": {
+        "small": {
+          "gained": 38,
+          "lost": 40,
+          "net": -2
+        },
+        "non_small": {
+          "gained": 131,
+          "lost": 129,
+          "net": 2
+        },
+        "all": {
+          "gained": 169,
+          "lost": 169,
+          "net": 0
+        },
+        "stable_non_small": {
+          "gained": 0,
+          "lost": 43,
+          "net": -43
+        }
+      },
+      "diagnostic_protection": {
+        "small": {
+          "gained": 28,
+          "lost": 33,
+          "net": -5
+        },
+        "non_small": {
+          "gained": 146,
+          "lost": 100,
+          "net": 46
+        },
+        "all": {
+          "gained": 174,
+          "lost": 133,
+          "net": 41
+        },
+        "stable_non_small": {
+          "gained": 42,
+          "lost": 24,
+          "net": 18
+        }
+      },
+      "protected_diagnostic_vs_ordinary": {
+        "small": {
+          "gained": 43,
+          "lost": 44,
+          "net": -1
+        },
+        "non_small": {
+          "gained": 195,
+          "lost": 158,
+          "net": 37
+        },
+        "all": {
+          "gained": 238,
+          "lost": 202,
+          "net": 36
+        },
+        "stable_non_small": {
+          "gained": 0,
+          "lost": 69,
+          "net": -69
+        }
+      },
+      "diagnostic_vs_ordinary": {
+        "small": {
+          "gained": 46,
+          "lost": 42,
+          "net": 4
+        },
+        "non_small": {
+          "gained": 169,
+          "lost": 178,
+          "net": -9
+        },
+        "all": {
+          "gained": 215,
+          "lost": 220,
+          "net": -5
+        },
+        "stable_non_small": {
+          "gained": 0,
+          "lost": 87,
+          "net": -87
+        }
+      },
+      "interaction_net": {
+        "small": -3,
+        "non_small": 44,
+        "all": 41,
+        "stable_non_small": 61
+      }
+    },
+    "712": {
+      "ordinary_protection": {
+        "small": {
+          "gained": 38,
+          "lost": 48,
+          "net": -10
+        },
+        "non_small": {
+          "gained": 116,
+          "lost": 109,
+          "net": 7
+        },
+        "all": {
+          "gained": 154,
+          "lost": 157,
+          "net": -3
+        },
+        "stable_non_small": {
+          "gained": 0,
+          "lost": 41,
+          "net": -41
+        }
+      },
+      "diagnostic_protection": {
+        "small": {
+          "gained": 29,
+          "lost": 22,
+          "net": 7
+        },
+        "non_small": {
+          "gained": 105,
+          "lost": 132,
+          "net": -27
+        },
+        "all": {
+          "gained": 134,
+          "lost": 154,
+          "net": -20
+        },
+        "stable_non_small": {
+          "gained": 36,
+          "lost": 24,
+          "net": 12
+        }
+      },
+      "protected_diagnostic_vs_ordinary": {
+        "small": {
+          "gained": 48,
+          "lost": 58,
+          "net": -10
+        },
+        "non_small": {
+          "gained": 167,
+          "lost": 144,
+          "net": 23
+        },
+        "all": {
+          "gained": 215,
+          "lost": 202,
+          "net": 13
+        },
+        "stable_non_small": {
+          "gained": 0,
+          "lost": 49,
+          "net": -49
+        }
+      },
+      "diagnostic_vs_ordinary": {
+        "small": {
+          "gained": 43,
+          "lost": 60,
+          "net": -17
+        },
+        "non_small": {
+          "gained": 204,
+          "lost": 154,
+          "net": 50
+        },
+        "all": {
+          "gained": 247,
+          "lost": 214,
+          "net": 33
+        },
+        "stable_non_small": {
+          "gained": 0,
+          "lost": 61,
+          "net": -61
+        }
+      },
+      "interaction_net": {
+        "small": 17,
+        "non_small": -34,
+        "all": -17,
+        "stable_non_small": 53
+      }
+    },
+    "713": {
+      "ordinary_protection": {
+        "small": {
+          "gained": 40,
+          "lost": 28,
+          "net": 12
+        },
+        "non_small": {
+          "gained": 119,
+          "lost": 122,
+          "net": -3
+        },
+        "all": {
+          "gained": 159,
+          "lost": 150,
+          "net": 9
+        },
+        "stable_non_small": {
+          "gained": 0,
+          "lost": 36,
+          "net": -36
+        }
+      },
+      "diagnostic_protection": {
+        "small": {
+          "gained": 47,
+          "lost": 35,
+          "net": 12
+        },
+        "non_small": {
+          "gained": 114,
+          "lost": 122,
+          "net": -8
+        },
+        "all": {
+          "gained": 161,
+          "lost": 157,
+          "net": 4
+        },
+        "stable_non_small": {
+          "gained": 32,
+          "lost": 20,
+          "net": 12
+        }
+      },
+      "protected_diagnostic_vs_ordinary": {
+        "small": {
+          "gained": 63,
+          "lost": 23,
+          "net": 40
+        },
+        "non_small": {
+          "gained": 171,
+          "lost": 137,
+          "net": 34
+        },
+        "all": {
+          "gained": 234,
+          "lost": 160,
+          "net": 74
+        },
+        "stable_non_small": {
+          "gained": 0,
+          "lost": 51,
+          "net": -51
+        }
+      },
+      "diagnostic_vs_ordinary": {
+        "small": {
+          "gained": 65,
+          "lost": 37,
+          "net": 28
+        },
+        "non_small": {
+          "gained": 183,
+          "lost": 141,
+          "net": 42
+        },
+        "all": {
+          "gained": 248,
+          "lost": 178,
+          "net": 70
+        },
+        "stable_non_small": {
+          "gained": 0,
+          "lost": 63,
+          "net": -63
+        }
+      },
+      "interaction_net": {
+        "small": 0,
+        "non_small": -5,
+        "all": -5,
+        "stable_non_small": 48
+      }
+    }
+  },
+  "joint_gate_each_seed": false,
+  "training_bank_aggregate": {
+    "images": 406,
+    "targets": 2037,
+    "weight": 0.2,
+    "threshold": 0.25,
+    "margin_logit": 0.1
+  }
+}
