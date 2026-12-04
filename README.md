@@ -6,6 +6,7 @@ This English edition was prepared on **November 2, 2026**, from the October 29 s
 
 ## Start here
 
+- [December 4 diagnostic-pair INT8-aware training results](docs/PROGRESS_2026_12_04.md)
 - [December 3 target-level replay and prototype decisions](docs/PROGRESS_2026_12_03.md)
 - [November 30 calibration, AU-AIR, and Orin deployment progress](docs/PROGRESS_2026_11_30.md)
 - [Current status and research decisions](docs/STATUS.md)
