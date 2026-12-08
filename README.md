@@ -6,6 +6,8 @@ This English edition was prepared on **November 2, 2026**, from the October 29 s
 
 ## Start here
 
+- [December 8 COCO blind-test checkpoint](docs/PROGRESS_2026_12_08.md)
+
 - [December 4 QAT follow-up: four experiments](supplement/qat_followup_20261204/README.md)
 
 - [December 4 diagnostic-pair INT8-aware training results](docs/PROGRESS_2026_12_04.md)
